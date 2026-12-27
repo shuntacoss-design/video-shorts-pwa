@@ -398,7 +398,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v13</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v14</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -1060,6 +1060,19 @@
   $('backHome').onclick=showHome;
   addEventListener('vault-unlocked',()=>setTimeout(showHome,300));
   addEventListener('vault-loaded',showHome);
+})();
+</script>
+
+<script>
+(function(){
+  history.pushState({app:1},'');
+  addEventListener('popstate',()=>{
+    const home=document.getElementById('home'),sub=document.getElementById('sub'),reader=document.getElementById('reader');
+    if(reader.style.display==='block'){document.getElementById('readerBack').click()}
+    else if(sub.style.display==='flex'){document.getElementById('subBack').click()}
+    else if(home.style.display!=='flex'&&window.__showHome){window.__showHome()}
+    history.pushState({app:1},'');
+  });
 })();
 </script>
 </body>
