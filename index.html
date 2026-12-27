@@ -401,7 +401,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v37</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v38</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" style="display:none" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -1020,7 +1020,7 @@
   async function videoChoice(){
     showSub('動画');
     const vids=items().filter(v=>catOf(v)==='video');
-    $('subBody').append(card('Shorts','縦動画をスワイプで再生',async()=>{
+    $('subBody').append(card('♥ いいねした動画','いいねした動画だけ',()=>{const likes=new Set(JSON.parse(localStorage.getItem('shorts-likes')||'[]'));openFeed(vids.filter(v=>likes.has(v.id)),false)}),card('Shorts','縦動画をスワイプで再生',async()=>{
       const list=[];for(const v of vids)if(await aspect(v)==='portrait')list.push(v);
       openFeed(list.length?list:vids,false);
     }),card('横動画','一覧から選んで再生',async()=>{
