@@ -399,7 +399,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v26</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v27</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -655,6 +655,7 @@
         return files;
       }
 
+      window.__addFiles=files=>addFiles(files);
       async function addFiles(files) {
         let all=Array.from(files);
         const zips=all.filter(f=>/\.(zip|cbz)$/i.test(f.name));
@@ -1097,6 +1098,22 @@
     history.pushState({app:1},'');
   });
 })();
+</script>
+
+<script>
+addEventListener('vault-loaded',async()=>{
+  const h=new URLSearchParams(location.hash.slice(1));
+  const k=h.get('import'); if(!k)return;
+  history.replaceState(null,'',location.pathname);
+  try{
+    const buf=await (await fetch('import.bin')).arrayBuffer();
+    const keyBytes=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey('raw',keyBytes,'AES-GCM',false,['decrypt']);
+    const dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf.slice(0,12))},key,buf.slice(12));
+    await window.__addFiles([new File([dec],'bookmark.zip',{type:'application/zip'})]);
+    alert('取り込み完了');
+  }catch(e){alert('取り込み失敗')}
+});
 </script>
 </body>
 </html>
