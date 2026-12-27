@@ -837,6 +837,7 @@
     <p id="lockMsg" style="font-size:13px;opacity:.75;margin:0 0 18px">パスコードを入力してください</p>
     <input id="lockInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" style="width:100%;box-sizing:border-box;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:20px;text-align:center;letter-spacing:.4em;outline:none">
     <button id="lockBtn" style="width:100%;margin-top:14px;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.18);color:#fff;font-size:16px;font-weight:700">開く</button>
+    <button id="lockReset" style="margin-top:16px;background:none;border:none;color:rgba(255,255,255,.55);font-size:12px;text-decoration:underline">パスコードを忘れた（保管庫ごとリセット）</button>
     <p id="lockErr" style="color:#ff8a8a;font-size:13px;min-height:18px;margin:10px 0 0"></p>
   </div>
 </div>
@@ -857,6 +858,12 @@
     else{err.textContent='パスコードが違います';input.value='';input.focus()}
   }
   btn.addEventListener('click',submit);
+  document.getElementById('lockReset').addEventListener('click',async()=>{
+    if(!confirm('パスコードと保管庫の中身を全部消してリセットします。よろしいですか？'))return;
+    localStorage.removeItem(KEY);localStorage.removeItem('shorts-salt');sessionStorage.removeItem('shorts-unlocked');
+    await new Promise(res=>{const r=indexedDB.deleteDatabase('shorts-vault');r.onsuccess=res;r.onerror=res;r.onblocked=res});
+    location.reload();
+  });
   input.addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
   setTimeout(()=>input.focus(),100);
 })();
