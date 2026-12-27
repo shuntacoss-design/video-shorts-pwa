@@ -398,7 +398,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v16</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v17</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -1053,7 +1053,18 @@
   document.querySelectorAll('.home-card').forEach(b=>b.onclick=()=>{
     const go=b.dataset.go;
     if(go==='video')videoChoice();
-    else if(go==='image')openFeed(items().filter(v=>catOf(v)==='image'),true);
+    else if(go==='image'){
+      showSub('画像');
+      const grid=document.createElement('div');
+      grid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
+      items().filter(v=>catOf(v)==='image').forEach(v=>{
+        const img=document.createElement('img');img.src=v.url;img.loading='lazy';
+        img.style.cssText='width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#222';
+        img.onclick=()=>openFeed([v],false);
+        grid.append(img);
+      });
+      $('subBody').append(grid);
+    }
     else mangaList();
   });
   $('homeAdd').onclick=()=>document.getElementById('filePicker').click();
