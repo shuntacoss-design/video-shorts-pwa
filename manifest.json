@@ -1,6 +1,6 @@
 {
-  "name": "ショート動画プレイヤー",
-  "short_name": "ショート動画",
+  "name": "メディアプレイヤー",
+  "short_name": "プレイヤー",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
