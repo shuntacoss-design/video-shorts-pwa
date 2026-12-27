@@ -401,7 +401,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v39</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v40</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" style="display:none" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -1093,19 +1093,7 @@
 })();
 </script>
 
-<script>
-(function(){
-  for(let i=0;i<5;i++)history.pushState({app:i},'');
-  addEventListener('click',()=>history.pushState({app:1},''),true);
-  addEventListener('popstate',()=>{
-    const home=document.getElementById('home'),sub=document.getElementById('sub'),reader=document.getElementById('reader');
-    if(reader.style.display==='block'){document.getElementById('readerBack').click()}
-    else if(sub.style.display==='flex'){document.getElementById('subBack').click()}
-    else if(home.style.display!=='flex'&&window.__showHome){window.__showHome()}
-    history.pushState({app:1},'');
-  });
-})();
-</script>
+
 
 <script>
 addEventListener('vault-loaded',async()=>{
@@ -1121,6 +1109,21 @@ addEventListener('vault-loaded',async()=>{
     alert('取り込み完了');
   }catch(e){alert('取り込み失敗')}
 });
+</script>
+
+<script>
+(function(){
+  let stack=['home'];
+  window.__pushView=v=>{stack.push(v);history.pushState({v},'')};
+  addEventListener('popstate',()=>{
+    stack.pop();
+    const reader=document.getElementById('reader'),sub=document.getElementById('sub'),home=document.getElementById('home');
+    if(reader.style.display==='block'){document.getElementById('readerBack').click()}
+    else if(sub.style.display==='flex'){document.getElementById('subBack').click()}
+    else if(home.style.display!=='flex'&&window.__showHome){window.__showHome()}
+  });
+  history.pushState({v:'home'},'');
+})();
 </script>
 </body>
 </html>
