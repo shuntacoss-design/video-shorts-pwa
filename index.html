@@ -399,7 +399,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v27</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v28</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -468,6 +468,7 @@
         const slide = document.createElement('section');
         slide.className = 'slide paused'+(((item.kind==='image')||/\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i.test(item.name))?' image-slide':'');
         slide.dataset.id = item.id;
+        if((JSON.parse(localStorage.getItem('shorts-likes')||'[]')).includes(item.id)){const lb=slide.querySelector('.like-button');if(lb){lb.classList.add('liked');lb.textContent='♥'}}
 
         const isImage = item.kind==='image' || /\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i.test(item.name);
         const video = document.createElement(isImage?'img':'video');
@@ -598,6 +599,9 @@
         const button = slide.querySelector('.like-button');
         const liked = button.classList.toggle('liked');
         button.textContent = liked ? '♥' : '♡';
+        const likes=new Set(JSON.parse(localStorage.getItem('shorts-likes')||'[]'));
+        if(liked)likes.add(slide.dataset.id);else likes.delete(slide.dataset.id);
+        localStorage.setItem('shorts-likes',JSON.stringify([...likes]));
         if (showBurst || liked) {
           const burst = slide.querySelector('.like-burst');
           burst.classList.remove('show');
@@ -1062,7 +1066,7 @@
     else if(go==='image'){
       showSub('画像');
       const imgs=items().filter(v=>catOf(v)==='image');
-      $('subBody').append(card('グリッド','一覧から選んで見る',()=>{
+      $('subBody').append(card('♥ いいねした画像','いいねした画像だけスクロール',()=>{const likes=new Set(JSON.parse(localStorage.getItem('shorts-likes')||'[]'));openFeed(imgs.filter(v=>likes.has(v.id)),true)}),card('グリッド','一覧から選んで見る',()=>{
         showSub('画像');
         const grid=document.createElement('div');
         grid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
