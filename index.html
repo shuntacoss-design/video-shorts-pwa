@@ -398,7 +398,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v19</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v20</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -708,8 +708,8 @@
         document.querySelectorAll('.slide').forEach((s,i)=>{
           const m=s.querySelector('video,img');
           if(!m)return;
-          if(Math.abs(i-index)<=1){if(!m.src&&m.dataset.src)m.src=m.dataset.src}
-          else if(m.src){if(m.tagName==='VIDEO'){m.pause();m.removeAttribute('src');m.load()}else m.removeAttribute('src')}
+          if(Math.abs(i-index)<=1){if(!m.hasAttribute('src')&&m.dataset.src)m.setAttribute('src',m.dataset.src)}
+          else if(m.hasAttribute('src')){if(m.tagName==='VIDEO'){m.pause();m.removeAttribute('src');m.load()}else m.removeAttribute('src')}
         });
         if (index < 0 || index >= videos.length) return;
         activeIndex = index;
