@@ -399,7 +399,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v23</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v24</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -471,7 +471,7 @@
 
         const isImage = item.kind==='image' || /\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i.test(item.name);
         const video = document.createElement(isImage?'img':'video');
-        video.dataset.src = item.url;
+        video.dataset.src = item.url||''; if(!item.url&&window.__ensureUrl){window.__ensureUrl(item).then(u=>{video.dataset.src=u;if(index<3)video.src=u})}
         if(index<3)video.src=item.url;
         else new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){video.src=item.url;o.disconnect()}},{rootMargin:'600px'}).observe(slide);
         if(isImage){video.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';video.alt=item.name}
@@ -892,13 +892,17 @@
           const db=await vaultDB();
           const rows=await new Promise((res,rej)=>{const rq=db.transaction('videos').objectStore('videos').getAll();rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)});
           if(!rows.length)return;
-          const key=await vaultKey();const loaded=[];
-          for(const row of rows){
-            try{
-              const dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(row.iv)},key,row.data);
-              loaded.push({id:row.id,name:row.name,path:row.path||row.name,kind:((row.type||'').startsWith('image/')||/\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i.test(row.name))?'image':'video',url:URL.createObjectURL(new Blob([dec],{type:row.type||(/\.(jpg|jpeg)$/i.test(row.name)?'image/jpeg':/\.png$/i.test(row.name)?'image/png':'video/mp4')})),saved:true});
-            }catch(e){}
-          }
+          const loaded=rows.map(row=>({id:row.id,name:row.name,path:row.path||row.name,type:row.type,kind:((row.type||'').startsWith('image/')||/\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i.test(row.name))?'image':'video',url:null,saved:true}));
+          window.__ensureUrl=async item=>{
+            if(item.url)return item.url;
+            const db2=await vaultDB();
+            const row=await new Promise(res=>{const rq=db2.transaction('videos').objectStore('videos').get(item.id);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(null)});
+            if(!row)return null;
+            const key=await vaultKey();
+            const dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(row.iv)},key,row.data);
+            item.url=URL.createObjectURL(new Blob([dec],{type:row.type||item.type||'video/mp4'}));
+            return item.url;
+          };
           if(loaded.length){videos.push(...loaded);render();renderPlaylist();if(activeIndex<0)activate(0);notify(`保管庫から${loaded.length}本を読み込みました`);dispatchEvent(new Event('vault-loaded'))}
         }catch(e){}
       }
@@ -1003,7 +1007,7 @@
   }
   async function aspect(v){
     if(v._aspect)return v._aspect;
-    v._aspect=await new Promise(res=>{const t=document.createElement('video');t.preload='metadata';t.src=v.url;t.onloadedmetadata=()=>res(t.videoHeight>=t.videoWidth?'portrait':'landscape');t.onerror=()=>res('portrait')});
+    v._aspect=await new Promise(res=>{const t=document.createElement('video');t.preload='metadata';(async()=>{t.src=v.url||await window.__ensureUrl(v)})();t.onloadedmetadata=()=>res(t.videoHeight>=t.videoWidth?'portrait':'landscape');t.onerror=()=>res('portrait')});
     return v._aspect;
   }
   async function videoChoice(){
@@ -1042,7 +1046,7 @@
         pages.forEach((p,i)=>{
           const d=document.createElement('div');
           d.style.cssText='flex:0 0 100%;height:100%;scroll-snap-align:start;display:flex;align-items:center;justify-content:center';
-          const img=document.createElement('img');img.src=p.url;img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+          const img=document.createElement('img');if(p.url)img.src=p.url;else if(window.__ensureUrl)window.__ensureUrl(p).then(u=>img.src=u);img.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
           d.append(img);box.append(d);
         });
         const upd=()=>{const i=Math.round(Math.abs(box.scrollLeft)/box.clientWidth);$('readerCount').textContent=(i+1)+' / '+pages.length};
@@ -1059,7 +1063,7 @@
       const grid=document.createElement('div');
       grid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
       items().filter(v=>catOf(v)==='image').forEach(v=>{
-        const img=document.createElement('img');img.src=v.url;img.loading='lazy';img.style.cssText='width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#222';
+        const img=document.createElement('img');if(v.url)img.src=v.url;else if(window.__ensureUrl)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){window.__ensureUrl(v).then(u=>img.src=u);o.disconnect()}},{rootMargin:'400px'}).observe(img);img.loading='lazy';img.style.cssText='width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#222';
         img.onclick=()=>openFeed([v],false);
         grid.append(img);
       });
