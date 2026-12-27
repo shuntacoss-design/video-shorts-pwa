@@ -401,7 +401,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v40</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v41</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" style="display:none" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -1008,8 +1008,8 @@
     b.innerHTML='<div style="font-size:18px;font-weight:700"></div><div style="color:rgba(255,255,255,.6);margin-top:4px"></div>';
     b.children[0].textContent=title;b.children[1].textContent=sub;b.onclick=onclick;return b;
   }
-  function showSub(title){$('home').style.display='none';$('sub').style.display='flex';$('subTitle').textContent=title;$('subBody').replaceChildren()}
-  function openFeed(list,mangaMode){
+  function showSub(title){if(window.__pushView)window.__pushView('sub');$('home').style.display='none';$('sub').style.display='flex';$('subTitle').textContent=title;$('subBody').replaceChildren()}
+  function openFeed(list,mangaMode){if(window.__pushView)window.__pushView('feed');
     window.__setFeed(list,mangaMode);
     $('home').style.display='none';$('sub').style.display='none';$('backHome').style.display='block';
   }
