@@ -399,7 +399,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v25</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v26</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -1060,14 +1060,19 @@
     if(go==='video')videoChoice();
     else if(go==='image'){
       showSub('画像');
-      const grid=document.createElement('div');
-      grid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
-      items().filter(v=>catOf(v)==='image').forEach(v=>{
-        const img=document.createElement('img');if(v.url)img.src=v.url;else if(window.__ensureUrl)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){window.__ensureUrl(v).then(u=>img.src=u);o.disconnect()}},{rootMargin:'400px'}).observe(img);img.loading='lazy';img.style.cssText='width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#222';
-        img.onclick=()=>openFeed([v],false);
-        grid.append(img);
-      });
-      $('subBody').append(grid);
+      const imgs=items().filter(v=>catOf(v)==='image');
+      $('subBody').append(card('グリッド','一覧から選んで見る',()=>{
+        showSub('画像');
+        const grid=document.createElement('div');
+        grid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
+        imgs.forEach(v=>{
+          const img=document.createElement('img');if(v.url)img.src=v.url;else if(window.__ensureUrl)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){window.__ensureUrl(v).then(u=>img.src=u);o.disconnect()}},{rootMargin:'400px'}).observe(img);img.loading='lazy';
+          img.style.cssText='width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#222';
+          img.onclick=()=>openFeed([v],false);
+          grid.append(img);
+        });
+        $('subBody').append(grid);
+      }),card('スクロール','縦に流して見る',()=>openFeed(imgs,true)));
     }
     else mangaList();
   });
