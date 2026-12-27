@@ -398,7 +398,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v17</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v18</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -895,7 +895,7 @@
           for(const row of rows){
             try{
               const dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(row.iv)},key,row.data);
-              loaded.push({id:row.id,name:row.name,path:row.path||row.name,kind:(row.type||'').startsWith('image/')?'image':'video',url:URL.createObjectURL(new Blob([dec],{type:row.type||'video/mp4'})),saved:true});
+              loaded.push({id:row.id,name:row.name,path:row.path||row.name,kind:((row.type||'').startsWith('image/')||/\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i.test(row.name))?'image':'video',url:URL.createObjectURL(new Blob([dec],{type:row.type||(/\.(jpg|jpeg)$/i.test(row.name)?'image/jpeg':/\.png$/i.test(row.name)?'image/png':'video/mp4')})),saved:true});
             }catch(e){}
           }
           if(loaded.length){videos.push(...loaded);render();renderPlaylist();if(activeIndex<0)activate(0);notify(`保管庫から${loaded.length}本を読み込みました`);dispatchEvent(new Event('vault-loaded'))}
