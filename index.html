@@ -755,5 +755,37 @@
       render();
     })();
   </script>
+
+<div id="lock" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(9,9,13,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)">
+  <div style="width:min(86vw,340px);padding:28px;border-radius:28px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 24px 60px rgba(0,0,0,.5);text-align:center;color:#fff;font-family:system-ui,sans-serif">
+    <div style="font-size:34px;margin-bottom:8px">🔒</div>
+    <h1 id="lockTitle" style="font-size:19px;margin:0 0 6px">パスコード</h1>
+    <p id="lockMsg" style="font-size:13px;opacity:.75;margin:0 0 18px">パスコードを入力してください</p>
+    <input id="lockInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" style="width:100%;box-sizing:border-box;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:20px;text-align:center;letter-spacing:.4em;outline:none">
+    <button id="lockBtn" style="width:100%;margin-top:14px;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.18);color:#fff;font-size:16px;font-weight:700">開く</button>
+    <p id="lockErr" style="color:#ff8a8a;font-size:13px;min-height:18px;margin:10px 0 0"></p>
+  </div>
+</div>
+<script>
+(async()=>{
+  const lock=document.getElementById('lock'),input=document.getElementById('lockInput'),btn=document.getElementById('lockBtn'),err=document.getElementById('lockErr'),msg=document.getElementById('lockMsg'),title=document.getElementById('lockTitle');
+  const KEY='shorts-pin-hash';
+  async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('shorts:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  let saved=localStorage.getItem(KEY);
+  if(sessionStorage.getItem('shorts-unlocked')==='1'){lock.remove();return}
+  if(!saved){title.textContent='パスコードを設定';msg.textContent='最初にパスコードを決めてください（4桁以上）';btn.textContent='設定する'}
+  async function submit(){
+    const v=input.value.trim();
+    if(v.length<4){err.textContent='4桁以上で入力してください';return}
+    const h=await hash(v);
+    if(!saved){localStorage.setItem(KEY,h);sessionStorage.setItem('shorts-unlocked','1');lock.remove();return}
+    if(h===saved){sessionStorage.setItem('shorts-unlocked','1');lock.remove()}
+    else{err.textContent='パスコードが違います';input.value='';input.focus()}
+  }
+  btn.addEventListener('click',submit);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
+  setTimeout(()=>input.focus(),100);
+})();
+</script>
 </body>
 </html>
