@@ -385,12 +385,13 @@
     .caption{left:16px;right:80px;bottom:104px}
     .caption h2{font-size:16px;line-height:1.4}
     .progress-wrap{left:16px;right:16px;bottom:88px}
-    #filterBar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:8px;justify-content:center;padding:8px 16px calc(8px + var(--safe-bottom));background:rgba(9,9,13,.72);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.12)}
+    #filterBar{display:none!important;position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:8px;justify-content:center;padding:8px 16px calc(8px + var(--safe-bottom));background:rgba(9,9,13,.72);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.12)}
     .filter-btn{min-width:88px;height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;font-size:15px;font-weight:600}
     .filter-btn.active{background:#fff;color:#000}
     .empty-card{padding:32px 24px;border-radius:24px}
     .empty-card h1{font-size:24px}
     .primary-button{min-height:48px;padding:12px 24px;border-radius:999px;font-size:16px;font-weight:700}
+    .image-slide .side-actions,.image-slide .caption,.image-slide .progress-wrap,.image-slide .center-play{display:none!important}
   </style>
 </head>
 <body>
@@ -398,7 +399,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v22</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v23</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -465,7 +466,7 @@
 
       function makeSlide(item, index) {
         const slide = document.createElement('section');
-        slide.className = 'slide paused';
+        slide.className = 'slide paused'+((item.kind==='image')?' image-slide':'');
         slide.dataset.id = item.id;
 
         const isImage = item.kind==='image' || /\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i.test(item.name);
