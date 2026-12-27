@@ -399,7 +399,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v28</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v29</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -865,7 +865,7 @@
       });
 
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-        window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(() => {}));
       }
 
 
