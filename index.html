@@ -366,6 +366,11 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
+  
+    .feed.manga{scroll-snap-type:none}
+    .feed.manga .slide{height:auto;min-height:0;scroll-snap-align:none}
+    .feed.manga .slide img{height:auto!important}
+    .feed.manga .caption,.feed.manga .side-actions,.feed.manga .progress-wrap,.feed.manga .center-play{display:none}
   </style>
 </head>
 <body>
@@ -376,12 +381,13 @@
       <div class="brand"><span class="brand-mark">▶</span><span>ショート</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
+        <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
         <button id="playlistToggle" type="button" aria-label="プレイリストを開く" title="プレイリスト">☷</button>
       </div>
     </header>
 
-    <input id="filePicker" class="file-input" type="file" accept="video/*" multiple>
-    <input id="folderPicker" class="file-input" type="file" accept="video/*" multiple webkitdirectory directory>
+    <input id="filePicker" class="file-input" type="file" accept="video/*,image/*" multiple>
+    <input id="folderPicker" class="file-input" type="file" accept="video/*,image/*" multiple webkitdirectory directory>
 
     <section id="playlistPanel" class="playlist-panel" aria-label="プレイリスト">
       <div class="panel-head">
@@ -432,11 +438,13 @@
         slide.className = 'slide paused';
         slide.dataset.id = item.id;
 
-        const video = document.createElement('video');
+        const isImage = item.kind==='image' || /\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i.test(item.name);
+        const video = document.createElement(isImage?'img':'video');
         video.src = item.url;
-        video.loop = true;
-        video.playsInline = true;
-        video.preload = 'metadata';
+        if(isImage){video.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';video.alt=item.name}
+        if(!isImage)video.loop = true;
+        if(!isImage)video.playsInline = true;
+        if(!isImage)video.preload = 'metadata';
         video.setAttribute('webkit-playsinline', '');
         video.setAttribute('aria-label', item.name);
 
@@ -573,16 +581,17 @@
       }
 
       function addFiles(files) {
-        const accepted = Array.from(files).filter(file => file.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|ogv|ogg|mkv|avi)$/i.test(file.name));
+        const accepted = Array.from(files).filter(file => file.type.startsWith('video/') || file.type.startsWith('image/') || /\.(mp4|m4v|mov|webm|ogv|ogg|mkv|avi|jpg|jpeg|png|gif|webp|avif|bmp)$/i.test(file.name)).sort((a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name,undefined,{numeric:true}));
         if (!accepted.length) {
-          notify('動画ファイルを選択してください');
+          notify('動画または画像ファイルを選択してください');
           return;
         }
 
         const added = accepted.map(file => ({
           id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
           name: file.webkitRelativePath ? file.webkitRelativePath.split('/').pop() : file.name,
-          url: URL.createObjectURL(file)
+          url: URL.createObjectURL(file),
+          kind: file.type.startsWith('image/')||/\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i.test(file.name)?'image':'video'
         }));
         videos.push(...added);
         added.forEach((item,i)=>vaultSave(item,accepted[i]));
@@ -620,9 +629,9 @@
         [...feed.querySelectorAll('.slide')].forEach((slide, i) => {
           const video = slide.querySelector('video');
           if (i === index) {
-            video.play().then(() => slide.classList.remove('paused')).catch(() => slide.classList.add('paused'));
+            if(video.play)video.play().then(() => slide.classList.remove('paused')).catch(() => slide.classList.add('paused'));else slide.classList.remove('paused');
           } else {
-            video.pause();
+            if(video.pause)video.pause();
             slide.classList.add('paused');
           }
           slide.querySelector('.video-subtitle').textContent = `${i + 1} / ${videos.length}`;
@@ -656,11 +665,10 @@
           row.setAttribute('role', 'button');
           row.setAttribute('aria-label', `再生: ${item.name}`);
 
-          const thumb = document.createElement('video');
+          const thumb = document.createElement(item.kind==='image'?'img':'video');
           thumb.className = 'playlist-thumb';
           thumb.src = item.url;
-          thumb.muted = true;
-          thumb.preload = 'metadata';
+          if(thumb.tagName==='VIDEO'){thumb.muted=true;thumb.preload='metadata'}thumb.style.objectFit='cover';
 
           const name = document.createElement('span');
           name.className = 'playlist-name';
@@ -716,6 +724,10 @@
       filePicker.addEventListener('change', () => { addFiles(filePicker.files); filePicker.value = ''; });
       folderPicker.addEventListener('change', () => { addFiles(folderPicker.files); folderPicker.value = ''; });
 
+      document.getElementById('mangaToggle').addEventListener('click', () => {
+        feed.classList.toggle('manga');
+        notify(feed.classList.contains('manga')?'漫画モード（縦に連続スクロール）':'フィードモード');
+      });
       document.getElementById('playlistToggle').addEventListener('click', () => {
         playlistPanel.classList.toggle('open');
         renderPlaylist();
@@ -787,7 +799,7 @@
           for(const row of rows){
             try{
               const dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(row.iv)},key,row.data);
-              loaded.push({id:row.id,name:row.name,url:URL.createObjectURL(new Blob([dec],{type:row.type||'video/mp4'})),saved:true});
+              loaded.push({id:row.id,name:row.name,kind:(row.type||'').startsWith('image/')?'image':'video',url:URL.createObjectURL(new Blob([dec],{type:row.type||'video/mp4'})),saved:true});
             }catch(e){}
           }
           if(loaded.length){videos.push(...loaded);render();renderPlaylist();if(activeIndex<0)activate(0);notify(`保管庫から${loaded.length}本を読み込みました`)}
