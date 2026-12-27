@@ -398,7 +398,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v14</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v15</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -714,9 +714,9 @@
         [...feed.querySelectorAll('.slide')].forEach((slide, i) => {
           const video = slide.querySelector('video');
           if (i === index) {
-            if(video.play)video.play().then(() => slide.classList.remove('paused')).catch(() => slide.classList.add('paused'));else slide.classList.remove('paused');
+            if(video&&video.play)video.play().then(() => slide.classList.remove('paused')).catch(() => slide.classList.add('paused'));else slide.classList.remove('paused');
           } else {
-            if(video.pause)video.pause();
+            if(video&&video.pause)video.pause();
             slide.classList.add('paused');
           }
           slide.querySelector('.video-subtitle').textContent = `${i + 1} / ${videos.length}`;
@@ -1065,7 +1065,8 @@
 
 <script>
 (function(){
-  history.pushState({app:1},'');
+  for(let i=0;i<5;i++)history.pushState({app:i},'');
+  addEventListener('click',()=>history.pushState({app:1},''),true);
   addEventListener('popstate',()=>{
     const home=document.getElementById('home'),sub=document.getElementById('sub'),reader=document.getElementById('reader');
     if(reader.style.display==='block'){document.getElementById('readerBack').click()}
