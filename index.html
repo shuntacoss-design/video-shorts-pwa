@@ -398,7 +398,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v12</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v13</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -470,7 +470,7 @@
 
         const isImage = item.kind==='image' || /\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i.test(item.name);
         const video = document.createElement(isImage?'img':'video');
-        video.src = item.url;
+        video.dataset.src = item.url;
         if(isImage){video.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';video.alt=item.name}
         if(!isImage)video.loop = true;
         if(!isImage)video.playsInline = true;
@@ -703,6 +703,12 @@
       }
 
       function activate(index) {
+        document.querySelectorAll('.slide').forEach((s,i)=>{
+          const m=s.querySelector('video,img');
+          if(!m)return;
+          if(Math.abs(i-index)<=1){if(!m.src&&m.dataset.src)m.src=m.dataset.src}
+          else if(m.src){if(m.tagName==='VIDEO'){m.pause();m.removeAttribute('src');m.load()}else m.removeAttribute('src')}
+        });
         if (index < 0 || index >= videos.length) return;
         activeIndex = index;
         [...feed.querySelectorAll('.slide')].forEach((slide, i) => {
