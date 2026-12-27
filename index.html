@@ -398,7 +398,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v18</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v19</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -982,7 +982,7 @@
   };
   window.__catOf=catOf;
   function items(){return window.__videos||[]}
-  function showHome(){
+  function showHome(){document.querySelectorAll('video').forEach(v=>v.pause());
     $('home').style.display='flex';$('sub').style.display='none';$('reader').style.display='none';$('backHome').style.display='none';
     const c={video:0,image:0,manga:0};items().forEach(v=>c[catOf(v)]++);
     document.querySelectorAll('.home-sub').forEach(el=>el.textContent=c[el.dataset.sub]+'件');
