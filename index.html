@@ -399,7 +399,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>ショート v32</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>ショート v33</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -1066,7 +1066,7 @@
     else if(go==='image'){
       showSub('画像');
       const imgs=items().filter(v=>catOf(v)==='image');
-      $('subBody').append(card('♥ いいねした画像','いいねした画像だけスクロール',()=>{const likes=new Set(JSON.parse(localStorage.getItem('shorts-likes')||'[]'));openFeed(imgs.filter(v=>likes.has(v.id)),true)}),card('グリッド','一覧から選んで見る',()=>{
+      $('subBody').append(card('♥ いいねした画像','いいねした画像だけスクロール',()=>{const likes=new Set(JSON.parse(localStorage.getItem('shorts-likes')||'[]'));openFeed(imgs.filter(v=>likes.has(v.id)),false)}),card('グリッド','一覧から選んで見る',()=>{
         showSub('画像');
         const grid=document.createElement('div');
         grid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
@@ -1077,7 +1077,7 @@
           grid.append(img);
         });
         $('subBody').append(grid);
-      }),card('フィード','縦に流して見る',()=>openFeed(imgs,true)));
+      }),card('フィード','縦に流して見る',()=>openFeed(imgs,false)));
     }
     else mangaList();
   });
