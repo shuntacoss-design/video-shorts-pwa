@@ -585,6 +585,7 @@
           url: URL.createObjectURL(file)
         }));
         videos.push(...added);
+        added.forEach((item,i)=>vaultSave(item,accepted[i]));
         render();
         renderPlaylist();
         if (activeIndex < 0 && videos.length) activate(0);
@@ -697,6 +698,7 @@
         if (!removed) return;
         const wasActive = index === activeIndex;
         URL.revokeObjectURL(removed.url);
+        vaultDelete(removed.id);
         videos.splice(index, 1);
         render();
         renderPlaylist();
@@ -752,6 +754,47 @@
         window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
       }
 
+
+      // ---- 暗号化保管庫 (IndexedDB + AES-GCM) ----
+      const vaultDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('shorts-vault',1);r.onupgradeneeded=()=>r.result.createObjectStore('videos',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+      async function vaultKey(){
+        if(window.__vaultKey)return window.__vaultKey;
+        let saltB64=localStorage.getItem('shorts-salt');
+        if(!saltB64){const s=crypto.getRandomValues(new Uint8Array(16));saltB64=btoa(String.fromCharCode(...s));localStorage.setItem('shorts-salt',saltB64)}
+        const salt=Uint8Array.from(atob(saltB64),c=>c.charCodeAt(0));
+        const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(window.__pin||''),'PBKDF2',false,['deriveKey']);
+        window.__vaultKey=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+        return window.__vaultKey;
+      }
+      async function vaultSave(item,file){
+        try{
+          const key=await vaultKey();const iv=crypto.getRandomValues(new Uint8Array(12));
+          const buf=await file.arrayBuffer();
+          const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf);
+          const db=await vaultDB();
+          await new Promise((res,rej)=>{const tx=db.transaction('videos','readwrite');tx.objectStore('videos').put({id:item.id,name:item.name,type:file.type,iv:[...iv],data:enc});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+        }catch(e){notify('保管庫への保存に失敗しました')}
+      }
+      async function vaultDelete(id){
+        try{const db=await vaultDB();await new Promise(res=>{const tx=db.transaction('videos','readwrite');tx.objectStore('videos').delete(id);tx.oncomplete=res;tx.onerror=res})}catch(e){}
+      }
+      async function vaultLoad(){
+        try{
+          const db=await vaultDB();
+          const rows=await new Promise((res,rej)=>{const rq=db.transaction('videos').objectStore('videos').getAll();rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)});
+          if(!rows.length)return;
+          const key=await vaultKey();const loaded=[];
+          for(const row of rows){
+            try{
+              const dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(row.iv)},key,row.data);
+              loaded.push({id:row.id,name:row.name,url:URL.createObjectURL(new Blob([dec],{type:row.type||'video/mp4'})),saved:true});
+            }catch(e){}
+          }
+          if(loaded.length){videos.push(...loaded);render();renderPlaylist();if(activeIndex<0)activate(0);notify(`保管庫から${loaded.length}本を読み込みました`)}
+        }catch(e){}
+      }
+      addEventListener('vault-unlocked',vaultLoad);
+
       render();
     })();
   </script>
@@ -772,14 +815,14 @@
   const KEY='shorts-pin-hash';
   async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('shorts:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
   let saved=localStorage.getItem(KEY);
-  if(sessionStorage.getItem('shorts-unlocked')==='1'){lock.remove();return}
+  /* vault needs pin each session */
   if(!saved){title.textContent='パスコードを設定';msg.textContent='最初にパスコードを決めてください（4桁以上）';btn.textContent='設定する'}
   async function submit(){
     const v=input.value.trim();
     if(v.length<4){err.textContent='4桁以上で入力してください';return}
     const h=await hash(v);
-    if(!saved){localStorage.setItem(KEY,h);sessionStorage.setItem('shorts-unlocked','1');lock.remove();return}
-    if(h===saved){sessionStorage.setItem('shorts-unlocked','1');lock.remove()}
+    if(!saved){localStorage.setItem(KEY,h);sessionStorage.setItem('shorts-unlocked','1');window.__pin=v;lock.remove();dispatchEvent(new Event('vault-unlocked'));return}
+    if(h===saved){sessionStorage.setItem('shorts-unlocked','1');window.__pin=v;lock.remove();dispatchEvent(new Event('vault-unlocked'))}
     else{err.textContent='パスコードが違います';input.value='';input.focus()}
   }
   btn.addEventListener('click',submit);
