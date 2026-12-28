@@ -405,7 +405,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>カレンダー v52</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>カレンダー v53</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" style="display:none" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -964,7 +964,7 @@ function title(){document.getElementById('calTitle').textContent=y+' / '+(m+1)}
 function month(){let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),h='<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;padding:0 16px">';
 wd.forEach(w=>h+='<div style="font-size:14px;padding:8px 0">'+w+'</div>');
 for(let i=0;i<first;i++)h+='<div></div>';
-for(let d=1;d<=days;d++){let today=y===now.getFullYear()&&m===now.getMonth()&&d===now.getDate();let has=evs.some(e=>e.date===y+'-'+(m+1)+'-'+d);let hol=['1-1','2-11','2-23','4-29','5-3','5-4','5-5','8-11','11-3','11-23'].includes((m+1)+'-'+d);h+='<div data-day="'+d+'" style="padding:18px 0;font-size:19px;cursor:pointer"><span style="'+(today?'background:#2196f3;color:#fff;border-radius:14px;padding:10px 14px':'')+'">'+d+'</span>'+(has?'<div style="width:5px;height:5px;background:#999;border-radius:50%;margin:2px auto 0"></div>':'')+'</div>'}
+for(let d=1;d<=days;d++){let today=y===now.getFullYear()&&m===now.getMonth()&&d===now.getDate();let has=evs.some(e=>e.date===y+'-'+(m+1)+'-'+d);let hol=['1-1','2-11','2-23','4-29','5-3','5-4','5-5','8-11','11-3','11-23'].includes((m+1)+'-'+d);h+='<div data-day="'+d+'" style="padding:18px 0;font-size:19px;cursor:pointer"><span style="'+(today?'background:#2196f3;color:#fff;border-radius:14px;padding:10px 14px':hol?'color:#d33':'')+'">'+d+'</span>'+(has?'<div style="width:5px;height:5px;background:#999;border-radius:50%;margin:2px auto 0"></div>':'')+'</div>'}
 h+='</div>';let list=evs.filter(e=>e.date===key(sel)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));h+='<div style="background:#f7f7f7;margin-top:20px;padding:24px;min-height:180px">';if(!list.length)h+='<div style="text-align:center;color:#999;padding:50px 0">'+(key(sel)===key(now)?'今日':'この日')+'のイベントはありません</div>';list.forEach(e=>{h+='<div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between"><span>'+e.title+'</span><button data-del="'+e.id+'" style="background:none;border:none;color:#999">✕</button></div>'});return h+'</div>'}
 function days(n){let h='<div style="display:grid;grid-template-columns:52px repeat('+n+',1fr);text-align:center">';
 h+='<div></div>';for(let i=n-1;i>=0;i--){let d=new Date(now);d.setDate(now.getDate()-i);let today=i===0;h+='<div style="padding:8px 0"><div style="font-size:14px">'+wd[d.getDay()]+'</div><div style="font-size:20px;margin-top:6px"><span style="'+(today?'background:#2196f3;color:#fff;border-radius:14px;padding:8px 14px':'')+'">'+d.getDate()+'</span></div></div>'}
