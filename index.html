@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#09090d">
-  <meta name="description" content="動画を縦スワイプで楽しめるプレイヤー">
+  <meta name="description" content="カレンダー">
   <link rel="manifest" href="manifest.json">
-  <title>ショート動画プレイヤー</title>
+  <title>カレンダー</title>
   <style>
     :root {
       color-scheme: dark;
@@ -405,7 +405,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>プレイヤー v46</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>カレンダー v47</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" style="display:none" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -948,7 +948,26 @@
   <div id="readerCount" style="position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font-family:system-ui;font-size:14px;text-shadow:0 1px 4px #000"></div>
 </div>
 <button id="backHome" style="position:fixed;top:calc(72px + env(safe-area-inset-top));left:16px;z-index:400;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;font-size:20px;display:none">‹</button>
-<div id="lock" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(9,9,13,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)">
+<div id="cal" style="position:fixed;inset:0;z-index:9998;background:#fff;color:#111;font-family:system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;overflow:auto">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+<button id="calPrev" style="background:none;border:none;font-size:22px;padding:8px 12px">‹</button>
+<h1 id="calTitle" style="font-size:20px;margin:0;user-select:none;-webkit-user-select:none">カレンダー</h1>
+<button id="calNext" style="background:none;border:none;font-size:22px;padding:8px 12px">›</button></div>
+<div id="calMonth" style="text-align:center;font-size:16px;font-weight:700;margin-bottom:12px"></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px;color:#666;margin-bottom:8px"><div style="color:#d33">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div style="color:#36c">土</div></div>
+<div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center"></div>
+</div>
+<script>
+(function(){let d=new Date(),y=d.getFullYear(),m=d.getMonth(),taps=0,timer=null;
+function render(){document.getElementById('calMonth').textContent=y+'年'+(m+1)+'月';let g=document.getElementById('calGrid');g.innerHTML='';let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=new Date();
+for(let i=0;i<first;i++)g.appendChild(document.createElement('div'));
+for(let day=1;day<=days;day++){let c=document.createElement('div');c.textContent=day;c.style.cssText='padding:12px 0;border-radius:50%;font-size:15px';let dow=new Date(y,m,day).getDay();if(dow===0)c.style.color='#d33';if(dow===6)c.style.color='#36c';if(y===today.getFullYear()&&m===today.getMonth()&&day===today.getDate()){c.style.background='#e33';c.style.color='#fff';c.style.fontWeight='700'}g.appendChild(c)}}
+document.getElementById('calPrev').onclick=()=>{m--;if(m<0){m=11;y--}render()};
+document.getElementById('calNext').onclick=()=>{m++;if(m>11){m=0;y++}render()};
+document.getElementById('calTitle').addEventListener('click',()=>{taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,2000);if(taps>=5){taps=0;document.getElementById('cal').style.display='none';let l=document.getElementById('lock');l.style.display='flex';document.getElementById('lockInput').focus()}});
+render()})();
+</script>
+<div id="lock" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;background:rgba(9,9,13,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)">
   <div style="width:min(86vw,340px);padding:28px;border-radius:28px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 24px 60px rgba(0,0,0,.5);text-align:center;color:#fff;font-family:system-ui,sans-serif">
     <div style="font-size:34px;margin-bottom:8px">🔒</div>
     <h1 id="lockTitle" style="font-size:19px;margin:0 0 6px">パスコード</h1>

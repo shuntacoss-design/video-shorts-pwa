@@ -1,12 +1,12 @@
 {
-  "name": "メディアプレイヤー",
-  "short_name": "プレイヤー",
+  "name": "カレンダー",
+  "short_name": "カレンダー",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#09090d",
-  "theme_color": "#09090d",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "icon-192.png",
