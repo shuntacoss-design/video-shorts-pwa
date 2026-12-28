@@ -405,7 +405,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>カレンダー v47</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>カレンダー v48</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" style="display:none" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -948,22 +948,34 @@
   <div id="readerCount" style="position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font-family:system-ui;font-size:14px;text-shadow:0 1px 4px #000"></div>
 </div>
 <button id="backHome" style="position:fixed;top:calc(72px + env(safe-area-inset-top));left:16px;z-index:400;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;font-size:20px;display:none">‹</button>
-<div id="cal" style="position:fixed;inset:0;z-index:9998;background:#fff;color:#111;font-family:system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;overflow:auto">
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-<button id="calPrev" style="background:none;border:none;font-size:22px;padding:8px 12px">‹</button>
-<h1 id="calTitle" style="font-size:20px;margin:0;user-select:none;-webkit-user-select:none">カレンダー</h1>
-<button id="calNext" style="background:none;border:none;font-size:22px;padding:8px 12px">›</button></div>
-<div id="calMonth" style="text-align:center;font-size:16px;font-weight:700;margin-bottom:12px"></div>
-<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px;color:#666;margin-bottom:8px"><div style="color:#d33">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div style="color:#36c">土</div></div>
-<div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center"></div>
+<div id="cal" style="position:fixed;inset:0;z-index:9998;background:#f7f7f7;color:#111;font-family:system-ui,sans-serif;display:flex;flex-direction:column">
+<div style="display:flex;justify-content:flex-end;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 0"><button style="background:none;border:none;font-size:28px;padding:6px 10px">＋</button><button style="background:none;border:none;font-size:22px;padding:6px 10px">⋮</button></div>
+<div id="calTitle" style="font-size:42px;font-weight:400;padding:8px 24px 16px;user-select:none;-webkit-user-select:none;background:#fff"></div>
+<div id="calBody" style="flex:1;overflow:auto;background:#fff"></div>
+<div id="calFoot" style="background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:10px 0 calc(10px + env(safe-area-inset-bottom))">
+<button data-mode="month" style="background:none;border:none;font-size:13px;color:#111">▦<br>月</button>
+<button data-mode="3day" style="background:none;border:none;font-size:13px;color:#999">▥<br>3日</button>
+<button data-mode="1day" style="background:none;border:none;font-size:13px;color:#999">▭<br>1日</button></div>
 </div>
 <script>
-(function(){let d=new Date(),y=d.getFullYear(),m=d.getMonth(),taps=0,timer=null;
-function render(){document.getElementById('calMonth').textContent=y+'年'+(m+1)+'月';let g=document.getElementById('calGrid');g.innerHTML='';let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=new Date();
-for(let i=0;i<first;i++)g.appendChild(document.createElement('div'));
-for(let day=1;day<=days;day++){let c=document.createElement('div');c.textContent=day;c.style.cssText='padding:12px 0;border-radius:50%;font-size:15px';let dow=new Date(y,m,day).getDay();if(dow===0)c.style.color='#d33';if(dow===6)c.style.color='#36c';if(y===today.getFullYear()&&m===today.getMonth()&&day===today.getDate()){c.style.background='#e33';c.style.color='#fff';c.style.fontWeight='700'}g.appendChild(c)}}
-document.getElementById('calPrev').onclick=()=>{m--;if(m<0){m=11;y--}render()};
-document.getElementById('calNext').onclick=()=>{m++;if(m>11){m=0;y++}render()};
+(function(){let now=new Date(),y=now.getFullYear(),m=now.getMonth(),mode='month',taps=0,timer=null;
+const wd=['日','月','火','水','木','金','土'];
+function title(){document.getElementById('calTitle').textContent=y+' / '+(m+1)}
+function month(){let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),h='<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;padding:0 16px">';
+wd.forEach(w=>h+='<div style="font-size:14px;padding:8px 0">'+w+'</div>');
+for(let i=0;i<first;i++)h+='<div></div>';
+for(let d=1;d<=days;d++){let today=y===now.getFullYear()&&m===now.getMonth()&&d===now.getDate();h+='<div style="padding:18px 0;font-size:19px"><span style="'+(today?'background:#2196f3;color:#fff;border-radius:14px;padding:10px 14px':'')+'">'+d+'</span></div>'}
+h+='</div><div style="text-align:center;color:#999;padding:70px 0;background:#f7f7f7;margin-top:20px">今日のイベントはありません</div>';return h}
+function days(n){let h='<div style="display:grid;grid-template-columns:52px repeat('+n+',1fr);text-align:center">';
+h+='<div></div>';for(let i=n-1;i>=0;i--){let d=new Date(now);d.setDate(now.getDate()-i);let today=i===0;h+='<div style="padding:8px 0"><div style="font-size:14px">'+wd[d.getDay()]+'</div><div style="font-size:20px;margin-top:6px"><span style="'+(today?'background:#2196f3;color:#fff;border-radius:14px;padding:8px 14px':'')+'">'+d.getDate()+'</span></div></div>'}
+for(let hr=7;hr<=16;hr++){h+='<div style="font-size:12px;color:#666;text-align:right;padding-right:8px;height:64px;border-top:1px solid #eee">'+String(hr).padStart(2,'0')+':00</div>';for(let i=0;i<n;i++)h+='<div style="border-top:1px solid #eee;border-left:1px solid #eee;height:64px"></div>'}
+return h+'</div>'}
+function day(){let h='<div style="margin:12px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#3a7bd5 0%,#7fb2e0 35%,#c9b8a3 55%,#e8e2d8 100%);min-height:68vh;color:#fff;padding:28px"><div style="font-size:24px">'+y+' / '+(m+1)+'</div><div style="font-size:110px;line-height:1.1;font-family:Georgia,serif">'+now.getDate()+'</div><div style="text-align:right;font-size:18px">'+wd[now.getDay()]+'曜日</div></div>';return h}
+function render(){title();document.getElementById('calBody').innerHTML=mode==='month'?month():mode==='3day'?days(3):day();
+document.querySelectorAll('#calFoot button').forEach(b=>b.style.color=b.dataset.mode===mode?'#111':'#999')}
+document.querySelectorAll('#calFoot button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()});
+let sx=null;document.getElementById('calBody').addEventListener('touchstart',e=>sx=e.touches[0].clientX);
+document.getElementById('calBody').addEventListener('touchend',e=>{if(sx===null||mode!=='month')return;let dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>60){m+=dx<0?1:-1;if(m>11){m=0;y++}if(m<0){m=11;y--}render()}sx=null});
 document.getElementById('calTitle').addEventListener('click',()=>{taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,2000);if(taps>=5){taps=0;document.getElementById('cal').style.display='none';let l=document.getElementById('lock');l.style.display='flex';document.getElementById('lockInput').focus()}});
 render()})();
 </script>
