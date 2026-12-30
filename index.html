@@ -405,7 +405,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>カレンダー v54</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>カレンダー v55</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" style="display:none" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -448,7 +448,7 @@
       let videos = [];
       window.__videos=videos;
       let feedList=null;
-      window.__setFeed=(list,mangaMode)=>{feedList=list;feed.classList.toggle('manga',!!mangaMode);render();if(list.length)activate(0)};
+      window.__setFeed=(list,mangaMode,startIndex)=>{feedList=list;window.__feedStart=startIndex||0;feed.classList.toggle('manga',!!mangaMode);render();if(list.length){const st=Math.min(startIndex||0,list.length-1);requestAnimationFrame(()=>{feed.scrollTop=st*feed.clientHeight;activate(st)})}};
       let filterKind = 'all';
       const visibleVideos=()=>feedList||videos;
       let activeIndex = -1;
@@ -478,9 +478,10 @@
 
         const isImage = item.kind==='image' || /\.(jpg|jpeg|png|gif|webp|avif|bmp)$/i.test(item.name);
         const video = document.createElement(isImage?'img':'video');
-        video.dataset.src = item.url||''; if(!item.url&&window.__ensureUrl){window.__ensureUrl(item).then(u=>{video.dataset.src=u;if(index<3)video.src=u})}
-        if(index<3)video.src=item.url;
-        else new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){video.src=item.url;o.disconnect()}},{rootMargin:'600px'}).observe(slide);
+        video.dataset.src = item.url||'';
+        const loadSrc=async()=>{if(video.hasAttribute('src'))return;const u=item.url||(window.__ensureUrl?await window.__ensureUrl(item):null);if(u){video.dataset.src=u;video.src=u;if(index===activeIndex&&video.play)video.play().then(()=>slide.classList.remove('paused')).catch(()=>{})}};
+        if(Math.abs(index-(window.__feedStart||0))<3)loadSrc();
+        else new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){loadSrc();o.disconnect()}},{rootMargin:'600px'}).observe(slide);
         if(isImage){video.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';video.alt=item.name}
         if(!isImage)video.loop = true;
         if(!isImage)video.playsInline = true;
@@ -1044,8 +1045,8 @@ document.getElementById('calToday').onclick=()=>{now=new Date();y=now.getFullYea
     b.children[0].textContent=title;b.children[1].textContent=sub;b.onclick=onclick;return b;
   }
   function showSub(title){if(window.__pushView)window.__pushView('sub');$('home').style.display='none';$('sub').style.display='flex';$('subTitle').textContent=title;$('subBody').replaceChildren()}
-  function openFeed(list,mangaMode){if(window.__pushView)window.__pushView('feed');
-    window.__setFeed(list,mangaMode);
+  function openFeed(list,mangaMode,startIndex){if(window.__pushView)window.__pushView('feed');
+    window.__setFeed(list,mangaMode,startIndex);
     $('home').style.display='none';$('sub').style.display='none';$('backHome').style.display='block';
   }
   async function aspect(v){
@@ -1059,6 +1060,42 @@ document.getElementById('calToday').onclick=()=>{now=new Date();y=now.getFullYea
     $('subBody').append(card('♥ いいねした動画','いいねした動画だけ',()=>{const likes=new Set(JSON.parse(localStorage.getItem('shorts-likes')||'[]'));openFeed(vids.filter(v=>likes.has(v.id)),false)}),card('Shorts','縦動画をスワイプで再生',async()=>{
       const list=[];for(const v of vids)if(await aspect(v)==='portrait')list.push(v);
       openFeed(list.length?list:vids,false);
+    }),card('Shortsグリッド','一覧から選んで再生',async()=>{
+      showSub('Shortsグリッド');
+      const status=document.createElement('div');
+      status.style.cssText='color:rgba(255,255,255,.6);margin-bottom:12px;font-size:14px';
+      status.textContent='読み込み中…';
+      const grid=document.createElement('div');
+      grid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px';
+      $('subBody').append(status,grid);
+      const likes=new Set(JSON.parse(localStorage.getItem('shorts-likes')||'[]'));
+      const list=[];
+      for(const v of vids){
+        if(!grid.isConnected)return;
+        if(await aspect(v)!=='portrait')continue;
+        const idx=list.length;list.push(v);
+        const cell=document.createElement('button');
+        cell.style.cssText='position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:none;border-radius:12px;overflow:hidden;background:#222;cursor:pointer';
+        const th=document.createElement('video');
+        th.muted=true;th.playsInline=true;th.preload='metadata';
+        th.style.cssText='width:100%;height:100%;object-fit:cover;display:block;pointer-events:none';
+        const badge=document.createElement('div');
+        badge.style.cssText='position:absolute;right:6px;bottom:6px;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none';
+        badge.textContent='▶';
+        if(likes.has(v.id)){const heart=document.createElement('div');heart.textContent='♥';heart.style.cssText='position:absolute;left:6px;top:6px;color:#ff4d6d;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none';cell.append(heart)}
+        th.addEventListener('loadedmetadata',()=>{
+          if(Number.isFinite(th.duration)){const m=Math.floor(th.duration/60),sec=String(Math.floor(th.duration%60)).padStart(2,'0');badge.textContent='▶ '+m+':'+sec}
+          try{th.currentTime=Math.min(0.1,(th.duration||1)/2)}catch(e){}
+        });
+        // サムネイルは画面に近づいたものだけ復号する
+        new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){(async()=>{th.src=v.url||await window.__ensureUrl(v)})();o.disconnect()}},{rootMargin:'400px'}).observe(cell);
+        cell.append(th,badge);
+        cell.onclick=()=>openFeed(list,false,idx);
+        grid.append(cell);
+        status.textContent=list.length+'件';
+      }
+      if(!list.length)status.textContent='Shortsがありません';
+      else status.textContent=list.length+'件（タップでその位置から再生）';
     }),card('横動画','一覧から選んで再生',async()=>{
       showSub('横動画');
       for(const v of vids){
