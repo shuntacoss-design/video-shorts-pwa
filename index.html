@@ -405,7 +405,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>カレンダー v55</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>カレンダー v56</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" style="display:none" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -926,13 +926,14 @@
   </script>
 
 
-<div id="home" style="position:fixed;inset:0;z-index:500;background:#09090d;color:#fff;font-family:system-ui,sans-serif;padding:calc(24px + env(safe-area-inset-top)) 20px 24px;display:none;flex-direction:column">
+<div id="home" style="position:fixed;inset:0;z-index:500;background:#09090d;color:#fff;font-family:system-ui,sans-serif;padding:calc(24px + env(safe-area-inset-top)) 20px 24px;display:none;flex-direction:column;overflow-y:auto">
   <h1 style="font-size:28px;margin:16px 0 8px">ライブラリ</h1>
   <p id="homeCount" style="color:rgba(255,255,255,.6);margin:0 0 24px"></p>
   <div style="display:grid;gap:16px">
     <button class="home-card" data-go="video" style="text-align:left;padding:24px;border-radius:24px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff"><div style="font-size:32px">🎬</div><div style="font-size:22px;font-weight:700;margin-top:8px">動画</div><div class="home-sub" data-sub="video" style="color:rgba(255,255,255,.6);margin-top:4px"></div></button>
     <button class="home-card" data-go="image" style="text-align:left;padding:24px;border-radius:24px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff"><div style="font-size:32px">🖼️</div><div style="font-size:22px;font-weight:700;margin-top:8px">画像</div><div class="home-sub" data-sub="image" style="color:rgba(255,255,255,.6);margin-top:4px"></div></button>
     <button class="home-card" data-go="manga" style="text-align:left;padding:24px;border-radius:24px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff"><div style="font-size:32px">📚</div><div style="font-size:22px;font-weight:700;margin-top:8px">漫画</div><div class="home-sub" data-sub="manga" style="color:rgba(255,255,255,.6);margin-top:4px"></div></button>
+    <button class="home-card" data-go="support" style="text-align:left;padding:24px;border-radius:24px;border:1px solid rgba(255,120,160,.45);background:rgba(255,71,126,.14);color:#fff"><div style="font-size:32px">🔥</div><div style="font-size:22px;font-weight:700;margin-top:8px">サポート</div><div style="color:rgba(255,255,255,.65);margin-top:4px">自動送り・ペース・寸止め・フィニッシュ</div></button>
   </div>
   <button id="homeAdd" style="margin-top:auto;min-height:56px;border-radius:999px;border:none;background:#fff;color:#000;font-size:17px;font-weight:700">＋ 追加する</button>
 </div>
@@ -1003,8 +1004,8 @@ document.getElementById('calToday').onclick=()=>{now=new Date();y=now.getFullYea
     const v=input.value.trim();
     if(v.length<4){err.textContent='4桁以上で入力してください';return}
     const h=await hash(v);
-    if(!saved){localStorage.setItem(KEY,h);sessionStorage.setItem('shorts-unlocked','1');window.__pin=v;lock.remove();dispatchEvent(new Event('vault-unlocked'));return}
-    if(h===saved){sessionStorage.setItem('shorts-unlocked','1');window.__pin=v;lock.remove();dispatchEvent(new Event('vault-unlocked'))}
+    if(!saved){localStorage.setItem(KEY,h);sessionStorage.setItem('shorts-unlocked','1');window.__pin=v;lock.style.display='none';window.__unlockedOnce=true;dispatchEvent(new Event('vault-unlocked'));return}
+    if(h===saved){sessionStorage.setItem('shorts-unlocked','1');window.__pin=v;lock.style.display='none';input.value='';if(window.__unlockedOnce){if(window.__showHome)window.__showHome()}else{window.__unlockedOnce=true;dispatchEvent(new Event('vault-unlocked'))}}
     else{err.textContent='パスコードが違います';input.value='';input.focus()}
   }
   btn.addEventListener('click',submit);
@@ -1195,6 +1196,227 @@ addEventListener('vault-loaded',async()=>{
     else if(home.style.display!=='flex'&&window.__showHome){window.__showHome()}
   });
   history.pushState({v:'home'},'');
+})();
+</script>
+<style>
+  body.support-on .caption,body.support-on .progress-wrap{display:none!important}
+  body.support-on .side-actions{bottom:196px!important}
+  body.support-on .topbar{bottom:196px!important}
+  .sup-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:16px}
+  .sup-row select{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px;font-size:16px}
+  .sup-row input[type=checkbox]{width:26px;height:26px;accent-color:#ff477e}
+  .sup-row input[type=range]{flex:1;accent-color:#ff477e}
+  .sup-btn{min-height:48px;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:700}
+  .sup-btn:active{background:rgba(255,71,126,.45)}
+  .sup-btn.small{min-height:40px;font-size:13px;padding:6px 10px}
+</style>
+<div id="supportPanel" style="position:fixed;inset:0;z-index:800;background:#09090d;color:#fff;font-family:system-ui,sans-serif;display:none;flex-direction:column;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))">
+  <div style="display:flex;align-items:center;gap:8px">
+    <button id="supClose" style="width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;font-size:20px">‹</button>
+    <h2 style="font-size:22px;margin:0">🔥 サポート</h2>
+  </div>
+  <p id="supInfo" style="color:rgba(255,255,255,.65);line-height:1.7"></p>
+  <div class="sup-row"><span>流すもの</span>
+    <select id="supSource"><option value="liked">♥ いいね済み</option><option value="all">全部（漫画以外）</option></select></div>
+  <div class="sup-row"><span>シャッフル</span><input id="supShuffle" type="checkbox" checked></div>
+  <div class="sup-row"><span>自動送り</span>
+    <select id="supInterval"><option value="5">5秒ごと</option><option value="10" selected>10秒ごと</option><option value="15">15秒ごと</option><option value="30">30秒ごと</option><option value="60">60秒ごと</option><option value="0">送らない</option></select></div>
+  <div class="sup-row"><span>ペース</span><input id="supBpm" type="range" min="50" max="180" step="5" value="90"><b id="supBpmVal" style="min-width:76px;text-align:right">90 BPM</b></div>
+  <div class="sup-row"><span>振動でリズム</span><input id="supVibe" type="checkbox" checked></div>
+  <div class="sup-row"><span>だんだん速く（1分ごと+5）</span><input id="supGradual" type="checkbox"></div>
+  <div class="sup-row"><span>寸止めモード</span><input id="supEdge" type="checkbox"></div>
+  <div class="sup-row"><span>動く時間</span>
+    <select id="supGo"><option value="60">1分</option><option value="120" selected>2分</option><option value="180">3分</option><option value="300">5分</option></select></div>
+  <div class="sup-row"><span>休む時間</span>
+    <select id="supRest"><option value="20">20秒</option><option value="30" selected>30秒</option><option value="60">60秒</option></select></div>
+  <p style="color:rgba(255,255,255,.55);font-size:13px;line-height:1.8">開始後の下のバーで、前／次・一時停止・フィニッシュ呼び出し・A-Bループが使えるよ。<br>仕上げ用にしたいものは、表示中に「フィニッシュ登録」を押してね。<br>緊急時は 📅 ボタンか、画面を2本指でタップすると即カレンダーに戻る（再開にはパスコードが要る）。</p>
+  <button id="supStart" style="margin-top:16px;min-height:60px;border-radius:999px;border:none;background:#ff477e;color:#fff;font-size:18px;font-weight:800">開始する</button>
+</div>
+<div id="supportBar" style="position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:450;display:none;background:rgba(18,18,26,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:10px;color:#fff;font-family:system-ui,sans-serif">
+  <div style="display:flex;align-items:center;gap:10px;padding:2px 6px 8px">
+    <span id="supPulse" style="width:16px;height:16px;border-radius:50%;background:#ff477e;flex:0 0 auto;transition:transform .12s,opacity .12s;opacity:.45"></span>
+    <span id="supStatus" style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">サポート中</span>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="sup-btn" data-act="prev" style="flex:1">⏮ 前</button>
+    <button class="sup-btn" data-act="pause" style="flex:1.4">⏸ 一時停止</button>
+    <button class="sup-btn" data-act="next" style="flex:1">次 ⏭</button>
+    <button class="sup-btn" data-act="finish" style="flex:1.4;background:rgba(255,71,126,.55)">🔥 フィニッシュ</button>
+    <button class="sup-btn" data-act="panic" aria-label="カレンダーに戻る">📅</button>
+  </div>
+  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+    <button class="sup-btn small" data-act="a">A点</button>
+    <button class="sup-btn small" data-act="b">B点でループ</button>
+    <button class="sup-btn small" data-act="loopoff">ループ解除</button>
+    <button class="sup-btn small" data-act="reg">フィニッシュ登録</button>
+    <button class="sup-btn small" data-act="end" style="margin-left:auto">終了</button>
+  </div>
+</div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const feed=$('feed'),panel=$('supportPanel'),bar=$('supportBar'),status=$('supStatus'),pulse=$('supPulse');
+  const S={active:false,paused:false,pauseAt:0,list:[],timer:null,wake:null,lastIdx:-1,
+    interval:10,bpm:90,vibe:true,gradual:false,edge:false,goSec:120,restSec:30,
+    phase:'go',phaseEnd:0,nextAdvance:0,nextBeat:0,gradualAt:0,finishMode:false,
+    loop:null,pendingLoop:null,msg:'',msgUntil:0};
+  const likes=()=>new Set(JSON.parse(localStorage.getItem('shorts-likes')||'[]'));
+  const loops=()=>JSON.parse(localStorage.getItem('support-loops')||'{}');
+  const saveLoops=m=>localStorage.setItem('support-loops',JSON.stringify(m));
+  const items=()=>(window.__videos||[]).filter(v=>!window.__catOf||window.__catOf(v)!=='manga');
+  const slides=()=>[...feed.querySelectorAll('.slide')];
+  const curIdx=()=>Math.max(0,Math.round(feed.scrollTop/Math.max(1,feed.clientHeight)));
+  const curSlide=()=>slides()[curIdx()];
+  const curVideo=()=>{const s=curSlide();return s?s.querySelector('video'):null};
+  function say(m,sec){S.msg=m;S.msgUntil=Date.now()+(sec||3)*1000}
+  function go(i){
+    if(!S.list.length)return;
+    i=((i%S.list.length)+S.list.length)%S.list.length;
+    feed.scrollTo({top:i*feed.clientHeight,behavior:'smooth'});
+    S.nextAdvance=Date.now()+S.interval*1000;
+  }
+  function applySavedLoop(id){
+    const l=loops()[id];
+    if(l&&l.b>l.a){S.loop={id,a:l.a,b:l.b};const v=curVideo();if(v){try{v.currentTime=l.a;v.play().catch(()=>{})}catch(e){}}return true}
+    return false;
+  }
+  function openPanel(){
+    try{const c=JSON.parse(localStorage.getItem('support-settings')||'{}');
+      if(c.source)$('supSource').value=c.source;if(c.interval!=null)$('supInterval').value=String(c.interval);
+      if(c.bpm)$('supBpm').value=c.bpm;$('supShuffle').checked=c.shuffle!==false;
+      $('supVibe').checked=c.vibe!==false;$('supGradual').checked=!!c.gradual;$('supEdge').checked=!!c.edge;
+      if(c.go)$('supGo').value=String(c.go);if(c.rest)$('supRest').value=String(c.rest);
+    }catch(e){}
+    $('supBpmVal').textContent=$('supBpm').value+' BPM';
+    const lk=likes(),all=items(),liked=all.filter(v=>lk.has(v.id)).length;
+    const fin=localStorage.getItem('support-finish-id');
+    $('supInfo').textContent='いいね済み '+liked+'件／全部 '+all.length+'件'+(fin?'／フィニッシュ登録済み':'／フィニッシュ未登録')+(liked?'':'。いいねが無いときは「全部」から始めてね');
+    panel.style.display='flex';
+  }
+  async function start(){
+    const src=$('supSource').value,lk=likes();
+    let list=items().filter(v=>src==='all'||lk.has(v.id));
+    if(!list.length){alert(src==='liked'?'いいね済みがまだ無いよ。先に♥を付けるか、「全部」を選んでね':'流せるものが無いよ');return}
+    if($('supShuffle').checked)list=list.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    const finId=localStorage.getItem('support-finish-id');
+    if(finId&&!list.some(v=>v.id===finId)){const f=items().find(v=>v.id===finId);if(f)list.push(f)}
+    S.list=list;S.interval=+$('supInterval').value;S.bpm=+$('supBpm').value;
+    S.vibe=$('supVibe').checked;S.gradual=$('supGradual').checked;S.edge=$('supEdge').checked;
+    S.goSec=+$('supGo').value;S.restSec=+$('supRest').value;
+    localStorage.setItem('support-settings',JSON.stringify({source:src,interval:S.interval,bpm:S.bpm,shuffle:$('supShuffle').checked,vibe:S.vibe,gradual:S.gradual,edge:S.edge,go:S.goSec,rest:S.restSec}));
+    if(window.__pushView)window.__pushView('feed');
+    window.__setFeed(list,false,0);
+    $('home').style.display='none';$('sub').style.display='none';$('reader').style.display='none';
+    $('backHome').style.display='block';panel.style.display='none';bar.style.display='block';
+    document.body.classList.add('support-on');
+    const now=Date.now();
+    Object.assign(S,{active:true,paused:false,phase:'go',phaseEnd:now+S.goSec*1000,nextAdvance:now+S.interval*1000,nextBeat:now+60000/S.bpm,gradualAt:now+60000,finishMode:false,loop:null,pendingLoop:null,lastIdx:0});
+    bar.querySelector('[data-act=pause]').textContent='⏸ 一時停止';
+    say('サポート開始（'+list.length+'件）',3);
+    clearInterval(S.timer);S.timer=setInterval(tick,200);
+    try{S.wake=await navigator.wakeLock.request('screen')}catch(e){}
+  }
+  function end(showHome){
+    if(!S.active)return;
+    S.active=false;clearInterval(S.timer);
+    if(navigator.vibrate)navigator.vibrate(0);
+    if(S.wake){S.wake.release().catch(()=>{});S.wake=null}
+    bar.style.display='none';document.body.classList.remove('support-on');
+    if(showHome&&window.__showHome)window.__showHome();
+  }
+  function panic(){
+    end(false);
+    document.querySelectorAll('video').forEach(v=>v.pause());
+    panel.style.display='none';$('home').style.display='none';$('sub').style.display='none';
+    $('reader').style.display='none';$('backHome').style.display='none';
+    $('cal').style.display='flex';
+  }
+  function fmt(sec){sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+  function tick(){
+    if(!S.active)return;
+    const now=Date.now(),idx=curIdx();
+    if(idx!==S.lastIdx){
+      S.lastIdx=idx;
+      if(!S.finishMode)S.nextAdvance=now+S.interval*1000;
+      if(S.pendingLoop&&S.pendingLoop.id===(curSlide()||{}).dataset?.id){applySavedLoop(S.pendingLoop.id);S.pendingLoop=null}
+      else if(S.loop&&S.loop.id!==(curSlide()||{}).dataset?.id)S.loop=null;
+    }
+    if(S.paused){status.textContent='⏸ 一時停止中';return}
+    if(S.edge&&now>=S.phaseEnd){
+      if(S.phase==='go'){S.phase='rest';S.phaseEnd=now+S.restSec*1000;const v=curVideo();if(v)v.pause();
+        if(navigator.vibrate)navigator.vibrate([220,120,220]);say('寸止め。手を止めて休んで',4)}
+      else{S.phase='go';S.phaseEnd=now+S.goSec*1000;S.nextAdvance=now+S.interval*1000;S.nextBeat=now;
+        const v=curVideo();if(v)v.play().catch(()=>{});
+        if(navigator.vibrate)navigator.vibrate(90);say('再開',2)}
+    }
+    if(S.phase==='go'){
+      if(now>=S.nextBeat){
+        S.nextBeat=now+60000/S.bpm;
+        pulse.style.transform='scale(1.7)';pulse.style.opacity='1';
+        setTimeout(()=>{pulse.style.transform='scale(1)';pulse.style.opacity='.45'},130);
+        if(S.vibe&&navigator.vibrate)navigator.vibrate(25);
+      }
+      if(S.gradual&&now>=S.gradualAt){S.gradualAt=now+60000;if(S.bpm<180){S.bpm=Math.min(180,S.bpm+5);say('ペースアップ '+S.bpm+' BPM',2)}}
+      if(S.interval>0&&!S.finishMode&&now>=S.nextAdvance)go(idx+1);
+      const v=curVideo();
+      if(S.loop&&v&&S.loop.id===(curSlide()||{}).dataset?.id){
+        if(v.currentTime>=S.loop.b||v.currentTime<S.loop.a-0.6)v.currentTime=S.loop.a;
+      }
+    }
+    if(now<S.msgUntil)status.textContent=S.msg;
+    else if(S.phase==='rest')status.textContent='😌 寸止め中 残り '+fmt((S.phaseEnd-now)/1000);
+    else status.textContent=(S.finishMode?'🔥 フィニッシュ ':'🔥 ')+S.bpm+' BPM'
+      +(S.edge?'／寸止めまで '+fmt((S.phaseEnd-now)/1000):'')
+      +(S.interval>0&&!S.finishMode?'／次まで '+fmt((S.nextAdvance-now)/1000):'')
+      +(S.loop?'／A-Bループ中':'');
+  }
+  bar.addEventListener('click',e=>{
+    const b=e.target.closest('[data-act]');if(!b)return;
+    const act=b.dataset.act,now=Date.now(),slide=curSlide(),id=slide?slide.dataset.id:null,v=curVideo();
+    if(act==='prev'){S.finishMode=false;go(curIdx()-1)}
+    else if(act==='next'){S.finishMode=false;go(curIdx()+1)}
+    else if(act==='pause'){
+      if(!S.paused){S.paused=true;S.pauseAt=now;b.textContent='▶ 再開';if(v)v.pause();if(navigator.vibrate)navigator.vibrate(0)}
+      else{const d=now-S.pauseAt;S.paused=false;b.textContent='⏸ 一時停止';
+        S.phaseEnd+=d;S.nextAdvance+=d;S.nextBeat=now;S.gradualAt+=d;if(v&&S.phase==='go')v.play().catch(()=>{})}
+    }
+    else if(act==='finish'){
+      const finId=localStorage.getItem('support-finish-id');
+      const i=S.list.findIndex(x=>x.id===finId);
+      if(i<0){say('フィニッシュ未登録。仕上げ用を表示して「フィニッシュ登録」を押して',4);return}
+      S.finishMode=true;S.edge=false;S.phase='go';S.phaseEnd=now+S.goSec*1000;
+      S.bpm=Math.min(180,S.bpm+20);
+      if(curIdx()===i)applySavedLoop(finId);else{S.pendingLoop={id:finId};go(i)}
+      if(navigator.vibrate)navigator.vibrate([90,60,90]);
+      say('🔥 フィニッシュ（自動送り停止・'+S.bpm+' BPM）',4);
+    }
+    else if(act==='panic')panic();
+    else if(act==='reg'){if(id){localStorage.setItem('support-finish-id',id);say('これをフィニッシュに登録した',3);if(navigator.vibrate)navigator.vibrate(60)}}
+    else if(act==='a'||act==='b'){
+      if(!v){say('A-Bループは動画でだけ使える',3);return}
+      const m=loops(),cur=m[id]||{};
+      if(act==='a'){cur.a=v.currentTime;delete cur.b;m[id]=cur;saveLoops(m);say('A点 '+fmt(cur.a)+'。B点で「B点でループ」を押して',4)}
+      else{
+        if(cur.a==null){say('先にA点を決めて',3);return}
+        cur.b=v.currentTime;
+        if(cur.b<=cur.a){say('B点はA点より後にして',3);return}
+        m[id]=cur;saveLoops(m);S.loop={id,a:cur.a,b:cur.b};v.currentTime=cur.a;
+        say('A-Bループ '+fmt(cur.a)+'〜'+fmt(cur.b),3);
+      }
+    }
+    else if(act==='loopoff'){S.loop=null;if(id){const m=loops();delete m[id];saveLoops(m)}say('ループ解除',2)}
+    else if(act==='end')end(true);
+  });
+  $('supBpm').addEventListener('input',e=>$('supBpmVal').textContent=e.target.value+' BPM');
+  $('supClose').onclick=()=>panel.style.display='none';
+  $('supStart').onclick=start;
+  const cardBtn=document.querySelector('[data-go="support"]');
+  if(cardBtn)cardBtn.onclick=openPanel;
+  document.addEventListener('touchstart',e=>{
+    if(e.touches.length===2&&$('cal').style.display==='none')panic();
+  },{passive:true});
+  addEventListener('popstate',()=>{if(S.active)end(false)});
+  window.__supportPanic=panic;
 })();
 </script>
 </body>
