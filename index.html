@@ -391,7 +391,7 @@
     .empty-card{padding:32px 24px;border-radius:24px}
     .empty-card h1{font-size:24px}
     .primary-button{min-height:48px;padding:12px 24px;border-radius:999px;font-size:16px;font-weight:700}
-    .image-slide .side-actions .action-button:not(.like-button),.image-slide .caption,.image-slide .progress-wrap,.image-slide .center-play{display:none!important}
+    .image-slide .side-actions .action-button:not(.like-button):not(.save-button),.image-slide .caption,.image-slide .progress-wrap,.image-slide .center-play{display:none!important}
     .image-slide{height:100dvh!important;scroll-snap-align:start}
     .image-slide img{height:100%!important;object-fit:contain}
     .side-actions{position:absolute!important;right:12px!important;bottom:90px!important;display:flex!important;flex-direction:column!important;gap:14px!important;z-index:30}
@@ -405,7 +405,7 @@
     <div id="feed" class="feed" aria-label="動画フィード"></div>
 
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">▶</span><span>カレンダー v57</span></div>
+      <div class="brand"><span class="brand-mark">▶</span><span>カレンダー v58</span></div>
       <div class="top-actions">
         <button id="addFiles" type="button" aria-label="動画を追加" title="動画を追加">＋</button>
         <button id="mangaToggle" style="display:none" type="button" aria-label="漫画モード" title="漫画モード">📖</button>
@@ -526,7 +526,19 @@
         muteLabel.className = 'action-label';
         muteLabel.textContent = '音声';
         muteWrap.append(mute, muteLabel);
-        side.append(likeWrap, muteWrap);
+
+        const saveWrap = document.createElement('div');
+        saveWrap.className = 'action-wrap';
+        const save = document.createElement('button');
+        save.className = 'action-button save-button';
+        save.type = 'button';
+        save.setAttribute('aria-label', 'スマホに保存');
+        save.textContent = '⬇';
+        const saveLabel = document.createElement('span');
+        saveLabel.className = 'action-label';
+        saveLabel.textContent = '保存';
+        saveWrap.append(save, saveLabel);
+        side.append(likeWrap, muteWrap, saveWrap);
 
         const caption = document.createElement('div');
         caption.className = 'caption';
@@ -571,6 +583,32 @@
           video.muted = !video.muted;
           mute.textContent = video.muted ? '🔇' : '🔊';
           notify(video.muted ? 'ミュートしました' : '音声をオンにしました');
+        });
+
+        save.addEventListener('click', async event => {
+          event.stopPropagation();
+          try {
+            notify('保存の準備中…');
+            const u = item.url || (window.__ensureUrl ? await window.__ensureUrl(item) : null);
+            if (!u) { notify('保存できませんでした'); return; }
+            const blob = await (await fetch(u)).blob();
+            const name = (item.name || 'media').split('/').pop() || 'media';
+            const file = new File([blob], name, { type: blob.type || item.type || '' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file] });
+            } else {
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = name;
+              document.body.append(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+              notify('保存しました');
+            }
+          } catch (e) {
+            if (e && e.name !== 'AbortError') notify('保存できませんでした');
+          }
         });
 
         slide.addEventListener('pointerdown', event => {
